@@ -1,0 +1,23 @@
+{
+  "name": "إقامة الصفا - السانديك",
+  "short_name": "إقامة الصفا",
+  "description": "تطبيق إدارة السانديك لإقامة الصفا (10 شقق)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#1d4ed8",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

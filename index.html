@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="إقامة الصفا" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>إقامة الصفا - تطبيق السانديك</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #0d9488;
+      --accent: #0284c7;
+      --bg: #eef2f6;
+      --frame-bg: #dbe3ec;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #5b6b7f;
+      --ok-bg: #d1fae5;
+      --ok-text: #047857;
+      --no-bg: #ffe4e6;
+      --no-text: #be123c;
+      --warn-bg: #fef3c7;
+      --warn-text: #b45309;
+      --border: #dce4ee;
+      --input-bg: #f8fafc;
+      --input-border: #cbd5e1;
+      --soft-btn: #e2e8f0;
+      --info-bg: #f0fdfa;
+      --info-border: #99f6e4;
+      --nav-bg: #ffffff;
+      --apt-num-bg: #ccfbf1;
+    }
+
+    body.dark {
+      --primary: #14b8a6;
+      --primary-light: #2dd4bf;
+      --accent: #38bdf8;
+      --bg: #070d19;
+      --frame-bg: #020617;
+      --card: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok-bg: rgba(16, 185, 129, 0.18);
+      --ok-text: #34d399;
+      --no-bg: rgba(244, 63, 94, 0.18);
+      --no-text: #fb7185;
+      --warn-bg: rgba(245, 158, 11, 0.2);
+      --warn-text: #fbbf24;
+      --border: #1e293b;
+      --input-bg: #0b1324;
+      --input-border: #28364c;
+      --soft-btn: #1e293b;
+      --info-bg: rgba(20, 184, 166, 0.12);
+      --info-border: rgba(45, 212, 191, 0.3);
+      --nav-bg: #0b1324;
+      --apt-num-bg: rgba(20, 184, 166, 0.18);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: var(--frame-bg);
+      margin: 0;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.28);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f766e, #0369a1);
+      color: #fff;
+      padding: 16px 16px 18px;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 8px 22px rgba(15, 118, 110, 0.25);
+    }
+    body.dark .header {
+      background: linear-gradient(135deg, #0b1f2a, #0f3a4a);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header h1 { font-size: 1.15rem; margin: 0; font-weight: 800; }
+    .header p { margin: 2px 0 0; font-size: .78rem; opacity: .92; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .theme-btn {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .role-pill { display: flex; background: rgba(255,255,255,0.18); padding: 3px; border-radius: 999px; }
+    .role-pill button {
+      border: none; background: transparent; color: #fff;
+      font-family: inherit; font-size: .75rem; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .role-pill button.active { background: #fff; color: #0f766e; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+
+    .month-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .month-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .month-bar label { font-size: .78rem; font-weight: 700; white-space: nowrap; }
+    .month-nav { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+    .month-step-btn {
+      border: 1px solid rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: .76rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .month-step-btn:active { transform: scale(0.95); }
+    .month-badge {
+      background: #ffffff;
+      color: #0f766e;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .month-bar input[type="month"] {
+      background: rgba(255,255,255,0.96);
+      color: #0f172a;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: .82rem;
+      width: 100%;
+    }
+
+    .install-banner {
+      display: none;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.2);
+      border: 1px dashed rgba(255,255,255,0.55);
+      border-radius: 12px;
+      padding: 8px 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .content { flex: 1; padding: 14px 14px 86px; overflow-y: auto; }
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { font-size: .98rem; font-weight: 800; margin: 6px 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .balance-card {
+      background: var(--card); border-radius: 18px; padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border); margin-bottom: 12px; text-align: center;
+    }
+    .balance-card small { color: var(--muted); font-weight: 600; font-size: .82rem; }
+    .balance-amount { font-size: 1.9rem; font-weight: 800; color: var(--primary-light); margin: 4px 0 10px; }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px; }
+    .mini-stat span { display: block; font-size: .76rem; color: var(--muted); }
+    .mini-stat strong { font-size: 1rem; }
+    .text-ok { color: var(--ok-text); }
+    .text-no { color: var(--no-text); }
+
+    .syndic-dash {
+      background: linear-gradient(145deg, rgba(15,118,110,0.09), rgba(2,132,199,0.08));
+      border: 1px solid var(--info-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .dash-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .dash-tile span { display: block; font-size: .72rem; color: var(--muted); font-weight: 700; }
+    .dash-tile strong { font-size: 1.05rem; font-weight: 800; }
+    .unpaid-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 10px;
+    }
+    .unpaid-pill {
+      background: var(--no-bg);
+      color: var(--no-text);
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .progress-card, .card {
+      background: var(--card); border-radius: 16px; padding: 13px 14px;
+      border: 1px solid var(--border); margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-pinned {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.25);
+    }
+    .card-info { background: var(--info-bg); border-color: var(--info-border); }
+    .progress-head { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 700; margin-bottom: 8px; }
+    .progress-track { width: 100%; height: 10px; background: var(--soft-btn); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #10b981); border-radius: 999px; transition: width 0.35s ease; }
+
+    .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 999px; padding: 5px 10px; font-family: inherit;
+      font-size: .74rem; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .apt-item {
+      display: flex; flex-direction: column;
+      padding: 10px 12px; background: var(--card); border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 8px; gap: 8px;
+    }
+    .apt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .apt-info { display: flex; align-items: center; gap: 10px; }
+    .apt-num {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--apt-num-bg); color: var(--primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .9rem; flex-shrink: 0;
+    }
+    .apt-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-no { background: var(--no-bg); color: var(--no-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+    .btn { border: none; border-radius: 10px; padding: 8px 12px; font-family: inherit; font-weight: 700; font-size: .8rem; cursor: pointer; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-wa { background: #059669; color: #fff; }
+    .btn-soft { background: var(--soft-btn); color: var(--text); }
+    .btn-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .btn-del { background: var(--no-bg); color: var(--no-text); }
+    .btn-sm { padding: 5px 8px; font-size: .74rem; border-radius: 8px; }
+
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--input-border);
+      border-radius: 10px; font-family: inherit; font-size: .85rem;
+      background: var(--input-bg); color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-light); }
+    input[type="file"] { padding: 7px; font-size: .78rem; }
+    textarea { min-height: 64px; resize: vertical; }
+
+    .exp-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .exp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .exp-actions { display: flex; gap: 6px; margin-top: 7px; align-items: center; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: .78rem; }
+
+    .ann-thumb {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      object-fit: cover;
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .year-cell {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+    }
+    .year-cell.paid { background: var(--ok-bg); color: var(--ok-text); border-color: transparent; }
+    .year-cell.unpaid { background: var(--no-bg); color: var(--no-text); border-color: transparent; }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: .75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot-ok { width: 10px; height: 10px; border-radius: 50%; background: #0d9488; display: inline-block; }
+    .dot-no { width: 10px; height: 10px; border-radius: 50%; background: #e11d48; display: inline-block; }
+    .chart-scroll { overflow-x: auto; padding-bottom: 4px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12); z-index: 20;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: .68rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; padding: 4px 2px; border-radius: 10px;
+    }
+    .nav-btn .ico { font-size: 1.1rem; }
+    .nav-btn.active { color: var(--primary-light); background: var(--apt-num-bg); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
+      display: none; align-items: center; justify-content: center;
+      padding: 12px; z-index: 100;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--card); color: var(--text); width: 100%;
+      max-width: 420px; border-radius: 18px; padding: 16px;
+      border: 1px solid var(--border); max-height: 92vh; overflow-y: auto;
+    }
+    .pin-input { text-align: center; font-size: 1.4rem; letter-spacing: 8px; font-weight: 800; margin: 10px 0; }
+
+    .receipt-card {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-top: 6px solid #0f766e;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 4px 0 12px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+    .receipt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1.5px dashed #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .receipt-top h2 { margin: 0 0 2px; font-size: 1.18rem; font-weight: 800; color: #0f766e; }
+    .receipt-top small { color: #475569; font-size: .78rem; font-weight: 700; display: block; }
+    .receipt-badge {
+      background: #d1fae5; color: #047857; border: 1px solid #6ee7b7;
+      padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800;
+    }
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 380px) {
+      .receipt-grid { grid-template-columns: 1fr; }
+    }
+    .receipt-field {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .receipt-field span { display: block; font-size: .7rem; color: #64748b; font-weight: 700; }
+    .receipt-field strong { font-size: .88rem; color: #0f172a; font-weight: 800; word-break: break-word; }
+    .receipt-amount-box {
+      background: #f0fdfa;
+      border: 1.5px solid #0f766e;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .receipt-amount-box span { font-size: .85rem; font-weight: 700; color: #0f766e; }
+    .receipt-amount-box strong { font-size: 1.3rem; font-weight: 800; color: #0f766e; }
+    .receipt-debt-note {
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 9px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .receipt-debt-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .receipt-debt-warn { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+    .receipt-sign {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: .76rem;
+      color: #475569;
+    }
+    .receipt-sign div {
+      text-align: center;
+      border-top: 1px dashed #94a3b8;
+      padding-top: 26px;
+      font-weight: 700;
+    }
+
+    .archive-sheet {
+      background: #ffffff; color: #0f172a; border-radius: 12px;
+      padding: 18px; margin-bottom: 12px; border: 1px solid #cbd5e1;
+    }
+    .archive-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      background: #f0fdfa; border: 1px solid #99f6e4; border-right: 6px solid #0f766e;
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .archive-banner h2 { margin: 0 0 4px; font-size: 1.55rem; color: #0f766e; font-weight: 800; }
+    .archive-banner small { color: #334155; font-size: .9rem; display: block; font-weight: 700; }
+    .archive-ref-box {
+      text-align: center; background: #ffffff; border: 1px solid #cbd5e1;
+      border-radius: 8px; padding: 9px 14px; min-width: 150px;
+    }
+    .archive-ref-box .ref-code { font-size: 1.15rem; font-weight: 800; color: #0f172a; letter-spacing: .5px; }
+    .archive-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .archive-kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px; text-align: center; background: #f8fafc; }
+    .archive-kpi span { display: block; font-size: .74rem; color: #64748b; }
+    .archive-kpi strong { font-size: .98rem; color: #0f172a; }
+    .archive-section-title { margin: 14px 0 6px; font-size: .95rem; font-weight: 800; color: #0f766e; }
+    .archive-table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: .82rem; }
+    .archive-table th, .archive-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; vertical-align: middle; }
+    .archive-table th { background: #0f766e; color: #ffffff; font-weight: 700; }
+    .archive-table tr:nth-child(even) td { background: #f8fafc; }
+    .archive-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; }
+    .print-tag-ok { color: #047857; font-weight: 700; }
+    .print-tag-no { color: #be123c; font-weight: 700; }
+    .archive-notes-box { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; padding: 12px 14px; font-size: .85rem; min-height: 76px; margin-bottom: 18px; }
+    .archive-sign-row { display: flex; justify-content: space-between; gap: 44px; margin: 26px 0 18px; font-size: .85rem; color: #334155; }
+    .archive-sign-box { flex: 1; min-height: 72px; border-top: 1.5px dashed #64748b; padding-top: 8px; padding-bottom: 36px; text-align: center; font-weight: 700; }
+    .archive-footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; gap: 12px; font-size: .78rem; color: #475569; }
+
+    #printHost { display: none; }
+
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      padding: 9px 16px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: 0.25s; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @page { size: A4 portrait; margin: 6mm; }
+    @media print {
+      body { background: #fff !important; display: block !important; }
+      .phone-frame, .modal-overlay, .toast, .bottom-nav { display: none !important; }
+      #printHost { display: block !important; width: 100% !important; color: #0f172a !important; }
+      #printHost .receipt-card { box-shadow: none !important; margin: 0 auto !important; }
+      #printHost .archive-sheet { padding: 6px 8px !important; margin: 0 !important; border: none !important; box-shadow: none !important; }
+      #printHost .archive-banner { padding: 7px 11px !important; margin-bottom: 7px !important; gap: 10px !important; }
+      #printHost .archive-banner h2 { font-size: 1.15rem !important; margin: 0 0 2px !important; }
+      #printHost .archive-banner small { font-size: .72rem !important; line-height: 1.2 !important; }
+      #printHost .archive-ref-box { padding: 4px 9px !important; min-width: 105px !important; }
+      #printHost .archive-ref-box .ref-code { font-size: .92rem !important; }
+      #printHost .archive-kpis { gap: 6px !important; margin-bottom: 7px !important; }
+      #printHost .archive-kpi { padding: 4px 6px !important; }
+      #printHost .archive-kpi span { font-size: .64rem !important; }
+      #printHost .archive-kpi strong { font-size: .8rem !important; }
+      #printHost .archive-section-title { margin: 6px 0 3px !important; font-size: .78rem !important; }
+      #printHost .archive-table { margin: 0 0 7px !important; font-size: .68rem !important; }
+      #printHost .archive-table th, #printHost .archive-table td { padding: 2.5px 5px !important; line-height: 1.15 !important; }
+      #printHost .archive-thumb { width: 26px !important; height: 26px !important; }
+      #printHost .archive-notes-box { padding: 8px 10px !important; min-height: 62px !important; font-size: .72rem !important; margin-bottom: 14px !important; }
+      #printHost .archive-sign-row { gap: 32px !important; margin: 18px 0 10px !important; font-size: .72rem !important; }
+      #printHost .archive-sign-box { min-height: 66px !important; padding-top: 6px !important; padding-bottom: 34px !important; }
+      #printHost .archive-footer { margin-top: 6px !important; padding-top: 5px !important; font-size: .67rem !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1>🏢 إقامة الصفا</h1>
+          <p>إدارة السانديك • 10 شقق</p>
+        </div>
+        <div class="header-actions">
+          <button id="themeBtn" class="theme-btn" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
+          <div class="role-pill">
+            <button id="btnSyndic" onclick="requestSyndicLogin()">🔒 السانديك</button>
+            <button id="btnResident" class="active" onclick="setRole('resident')">الساكن</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="month-bar">
+        <div class="month-bar-top">
+          <label for="monthPicker">📅 الشهر المختار:</label>
+          <div class="month-nav" dir="ltr">
+            <button type="button" class="month-step-btn" onclick="stepMonth(1)" title="الشهر التالي">◀</button>
+            <span id="headerMonthBadge" class="month-badge">دجنبر 2026</span>
+            <button type="button" class="month-step-btn" onclick="stepMonth(-1)" title="الشهر السابق">▶</button>
+          </div>
+        </div>
+        <input type="month" id="monthPicker" lang="ar" onchange="changeMonth()" />
+      </div>
+
+      <div id="installBanner" class="install-banner">
+        <span>📲 ثبّت إقامة الصفا فالهاتف</span>
+        <button class="btn btn-sm" style="background:#fff; color:#0f766e;" onclick="installPWA()">تثبيت</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div id="tab-home" class="tab-view active">
+        <div id="syndicDashboard" class="syndic-dash" style="display:none;">
+          <div class="section-title" style="margin-top:0; margin-bottom:4px;">
+            <span>📊 لوحة تحكم السانديك</span>
+            <span class="badge badge-ok" id="dashCollectionRate">0%</span>
+          </div>
+          <div class="muted" id="dashMonthSubtitle">ملخص الشهر</div>
+          <div class="dash-grid">
+            <div class="dash-tile"><span>متبقي التحصيل</span><strong class="text-no" id="dashPendingAmt">0 د.م</strong></div>
+            <div class="dash-tile"><span>المتأخرات الكلية</span><strong class="text-no" id="dashTotalDebt">0 د.م</strong></div>
+            <div class="dash-tile"><span>بلاغات مفتوحة</span><strong id="dashOpenReports">0</strong></div>
+            <div class="dash-tile"><span>تصويتات مفتوحة</span><strong id="dashOpenPolls">0</strong></div>
+          </div>
+          <div class="muted">الشقق اللي مازال ما خلّصوش:</div>
+          <div id="dashUnpaidPills" class="unpaid-pills"></div>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn btn-wa btn-sm" onclick="remindUnpaidListWhatsApp()">📢 تذكير جماعي</button>
+            <button class="btn btn-primary btn-sm" onclick="openArchiveModal(currentMonth)">🖨️ تقرير الشهر PDF</button>
+          </div>
+        </div>
+
+        <div class="balance-card">
+          <small>الرصيد ديال شهر <span id="homeMonthLabel"></span></small>
+          <div class="balance-amount" id="balance">0 درهم</div>
+          <div class="stats-row">
+            <div class="mini-stat">
+              <span>المداخيل</span>
+              <strong class="text-ok" id="income">0 درهم</strong>
+            </div>
+            <div class="mini-stat">
+              <span>المصاريف</span>
+              <strong class="text-no" id="expensesTotal">0 درهم</strong>
+            </div>
+          </div>
+          <div class="row" style="justify-content:center; margin-top:12px;">
+            <button class="btn btn-soft" onclick="exportMonthCSV()">📥 تقرير CSV</button>
+            <button class="btn btn-soft" onclick="exportBackupJSON()">💾 نسخة JSON</button>
+            <button id="importJsonBtn" class="btn btn-soft" style="display:none;" onclick="document.getElementById('importJsonFile').click()">♻️ استرجاع</button>
+            <input id="importJsonFile" type="file" accept="application/json" style="display:none;" onchange="importBackupJSON(event)" />
+          </div>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-head">
+            <span>نسبة أداء الشهر</span>
+            <span id="paidProgressText">0 / 10 شقق</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="paidProgressBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="card card-info">
+          <div class="section-title" style="margin-top:0;">📌 مجموع المتأخرات حتى <span id="homeCreditMonth"></span></div>
+          <div id="homeCreditSummary" class="muted">0 درهم</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-top:0;">واجب الاشتراك الشهري</div>
+          <div class="row">
+            <input id="feeInput" type="number" value="200" min="1" onchange="updateFee()" />
+            <span class="muted" style="white-space:nowrap;">درهم / شهر</span>
+          </div>
+        </div>
+
+        <div id="pinSettingsCard" class="card" style="display:none;">
+          <div class="section-title" style="margin-top:0;">🔐 تغيير الرمز السري للسانديك</div>
+          <div class="row">
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="رمز جديد (4-6 أرقام)" />
+            <button class="btn btn-primary" onclick="changePin()" style="white-space:nowrap;">حفظ</button>
+          </div>
+        </div>
+
+        <div id="cloudSyncCard" class="card" style="display:none;">
+          <div class="section-title" style="margin-top:0;">
+            <span>☁️ مزامنة سحابية (Supabase)</span>
+            <span class="muted" id="cloudStatusLabel">محلي</span>
+          </div>
+          <input id="sbUrl" type="url" placeholder="Supabase URL (https://xxx.supabase.co)" style="margin-bottom:6px;" />
+          <input id="sbKey" type="password" placeholder="Supabase Anon Key" style="margin-bottom:6px;" />
+          <input id="sbRoom" type="text" placeholder="معرف الإقامة (مثلاً: iqama-safa)" />
+          <div class="row">
+            <button class="btn btn-soft btn-sm" onclick="saveCloudConfig()">💾 حفظ</button>
+            <button class="btn btn-primary btn-sm" onclick="pushCloudState()">⬆️ رفع</button>
+            <button class="btn btn-ok btn-sm" onclick="pullCloudState()">⬇️ سحب</button>
+          </div>
+        </div>
+
+        <div class="card card-info">
+          <div class="section-title" style="margin-top:0;">آخر إعلان</div>
+          <div id="homeLatestAnn" class="muted">لا توجد إعلانات حالياً.</div>
+        </div>
+      </div>
+
+      <div id="tab-apts" class="tab-view">
+        <div class="section-title">
+          <span>الشقق (1 - 10) • <span id="aptsMonthLabel"></span></span>
+          <span class="muted" id="aptsSummary">0 مخلصين</span>
+        </div>
+
+        <div id="syndicBulkRemindRow" class="row" style="display:none; margin-top:0; margin-bottom:8px;">
+          <button class="btn btn-wa btn-sm" style="width:100%;" onclick="remindUnpaidListWhatsApp()">📢 تذكير جماعي للشقق المتبقية (واتساب)</button>
+        </div>
+
+        <div id="syndicPhonesCard" class="card" style="display:none;">
+          <div class="section-title" style="margin-top:0;">📱 أرقام واتساب الشقق (1 - 10)</div>
+          <div id="aptPhonesGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <input id="aptSearch" placeholder="🔍 قلّب برقم الشقة (مثلاً: 3)..." oninput="render()" />
+          <div class="filter-bar" style="margin-top:8px; margin-bottom:0;">
+            <button class="chip-btn active" data-apt-filter="all" onclick="setAptFilter('all', this)">الكل</button>
+            <button class="chip-btn" data-apt-filter="paid" onclick="setAptFilter('paid', this)">مخلصين</button>
+            <button class="chip-btn" data-apt-filter="unpaid" onclick="setAptFilter('unpaid', this)">باقين</button>
+            <button class="chip-btn" data-apt-filter="debt" onclick="setAptFilter('debt', this)">عليهم متأخرات</button>
+          </div>
+        </div>
+
+        <div id="apartmentsList"></div>
+      </div>
+
+      <div id="tab-expenses" class="tab-view">
+        <div class="section-title">مصاريف وفواتير <span id="expMonthLabel"></span></div>
+        <div id="syndicExpenseForm" class="card">
+          <input id="expTitle" placeholder="شنو هي النفقة؟ (ضو الدروج، ميناج، ما...)" />
+          <div class="row">
+            <select id="expCategory" style="flex:1;">
+              <option value="ضو">💡 ضو</option>
+              <option value="ميناج">🧹 ميناج</option>
+              <option value="صيانة">🔧 صيانة</option>
+              <option value="ماء">💧 ماء</option>
+              <option value="أخرى">📦 أخرى</option>
+            </select>
+            <input id="expAmount" type="number" placeholder="الثمن (درهم)" style="flex:1;" />
+          </div>
+          <div class="row" style="flex-direction:column; align-items:stretch; gap:4px;">
+            <label class="muted">📎 إرفاق الفاتورة (صورة أو PDF) - اختياري</label>
+            <input id="expFile" type="file" accept="image/*,application/pdf" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="addExpense()" style="width:100%;">+ إضافة المصروف والفاتورة</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <input id="expSearch" placeholder="🔍 قلّب فالمصاريف..." oninput="render()" />
+          <div class="filter-bar" style="margin-top:8px; margin-bottom:0;">
+            <button class="chip-btn active" data-exp-filter="all" onclick="setExpFilter('all', this)">الكل</button>
+            <button class="chip-btn" data-exp-filter="ضو" onclick="setExpFilter('ضو', this)">ضو</button>
+            <button class="chip-btn" data-exp-filter="ميناج" onclick="setExpFilter('ميناج', this)">ميناج</button>
+            <button class="chip-btn" data-exp-filter="صيانة" onclick="setExpFilter('صيانة', this)">صيانة</button>
+            <button class="chip-btn" data-exp-filter="ماء" onclick="setExpFilter('ماء', this)">ماء</button>
+            <button class="chip-btn" data-exp-filter="أخرى" onclick="setExpFilter('أخرى', this)">أخرى</button>
+          </div>
+        </div>
+
+        <div id="expensesList"></div>
+      </div>
+
+      <div id="tab-archive" class="tab-view">
+        <div class="section-title">
+          <span>🗄️ أرشيف الأشهر</span>
+          <span class="muted" id="archiveCountLabel">0 أشهر</span>
+        </div>
+
+        <div class="balance-card" style="padding:12px;">
+          <div class="stats-row">
+            <div class="mini-stat">
+              <span>مجموع المداخيل</span>
+              <strong class="text-ok" id="archiveTotalIncome">0 درهم</strong>
+            </div>
+            <div class="mini-stat">
+              <span>مجموع المصاريف</span>
+              <strong class="text-no" id="archiveTotalExpenses">0 درهم</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-title" style="margin-top:0; margin-bottom:6px;">📈 مقارنة المداخيل والمصاريف</div>
+          <div class="chart-legend">
+            <span><i class="dot-ok"></i> مداخيل</span>
+            <span><i class="dot-no"></i> مصاريف</span>
+          </div>
+          <div id="archiveChartBox" class="chart-scroll"></div>
+        </div>
+
+        <div id="archiveList"></div>
+      </div>
+
+      <div id="tab-community" class="tab-view">
+        <div class="section-title">📢 إعلانات إقامة الصفا</div>
+        <div id="syndicAnnouncementForm" class="card">
+          <textarea id="annText" placeholder="اكتب إعلان لجميع السكان..."></textarea>
+          <div class="row" style="flex-direction:column; align-items:stretch; gap:4px;">
+            <label class="muted">📎 إرفاق صورة أو PDF مع الإعلان (اختياري)</label>
+            <input id="annFile" type="file" accept="image/*,application/pdf" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="addAnnouncement()">نشر الإعلان</button>
+          </div>
+        </div>
+        <div id="announcementsList"></div>
+
+        <div class="section-title" style="margin-top:18px;">🛠️ البلاغات والأعطاب</div>
+        <div id="residentReportForm" class="card card-info">
+          <select id="repApt" style="margin-bottom:8px;">
+            <option value="1">شقة 1</option><option value="2">شقة 2</option>
+            <option value="3">شقة 3</option><option value="4">شقة 4</option>
+            <option value="5">شقة 5</option><option value="6">شقة 6</option>
+            <option value="7">شقة 7</option><option value="8">شقة 8</option>
+            <option value="9">شقة 9</option><option value="10">شقة 10</option>
+          </select>
+          <input id="repText" placeholder="اوصف المشكل أو العطب..." />
+          <div class="row">
+            <button class="btn btn-primary" onclick="addReport()">إرسال البلاغ</button>
+          </div>
+        </div>
+        <div id="reportsList"></div>
+
+        <div class="section-title" style="margin-top:18px;">🗳️ تصويت السكان</div>
+        <div id="syndicPollForm" class="card" style="display:none;">
+          <input id="pollQuestion" placeholder="سؤال التصويت (مثلاً: نبدلو كاميرا الجراج؟)" />
+          <div class="row">
+            <button class="btn btn-primary" onclick="createPoll()">فتح تصويت</button>
+          </div>
+        </div>
+        <div id="pollsList"></div>
+
+        <div class="section-title" style="margin-top:18px;">🚨 أرقام الطوارئ</div>
+        <div id="syndicEmergencyForm" class="card" style="display:none;">
+          <div class="row" style="margin-top:0;">
+            <input id="emerName" placeholder="السمية (مثلاً: سباك، حارس)" style="flex:1;" />
+            <input id="emerPhone" type="tel" placeholder="الرقم" style="flex:1;" />
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="addEmergency()">+ إضافة رقم</button>
+          </div>
+        </div>
+        <div id="emergencyList"></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('tab-home', this)">
+        <span class="ico">🏠</span><span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('tab-apts', this)">
+        <span class="ico">🚪</span><span>الشقق</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('tab-expenses', this)">
+        <span class="ico">🧾</span><span>المصاريف</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('tab-archive', this)">
+        <span class="ico">🗄️</span><span>الأرشيف</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('tab-community', this)">
+        <span class="ico">📢</span><span>الإعلانات</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="printHost"></div>
+
+  <div id="pinModal" class="modal-overlay" onclick="if(event.target===this) closeModal('pinModal')">
+    <div class="modal-box" style="text-align:center;">
+      <h3 style="margin:0 0 6px;">🔐 دخول السانديك</h3>
+      <p class="muted" style="margin:0 0 8px;">دخل الرمز السري باش تفتح صلاحيات التعديل</p>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin()" />
+      <div id="pinError" class="text-no" style="font-size:.82rem; min-height:20px; margin-bottom:6px;"></div>
+      <div class="row">
+        <button class="btn btn-primary" style="flex:1;" onclick="verifyPin()">دخول</button>
+        <button class="btn btn-soft" onclick="closeModal('pinModal')">إلغاء</button>
+      </div>
+      <p class="muted" style="margin:10px 0 0;">الرمز الافتراضي للتجربة: <strong>1234</strong></p>
+    </div>
+  </div>
+
+  <div id="dateModal" class="modal-overlay" onclick="if(event.target===this) closeModal('dateModal')">
+    <div class="modal-box" style="max-width:340px;">
+      <h3 style="margin:0 0 8px;">✏️ تعديل تاريخ الأداء</h3>
+      <p class="muted" id="dateModalAptLabel" style="margin:0 0 8px;">شقة</p>
+      <input id="editPaidDateInput" type="text" placeholder="مثال: 26/12/2026" />
+      <div class="row">
+        <button class="btn btn-primary" style="flex:1;" onclick="savePaidDate()">💾 حفظ</button>
+        <button class="btn btn-soft" onclick="closeModal('dateModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="yearModal" class="modal-overlay" onclick="if(event.target===this) closeModal('yearModal')">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="section-title" style="margin-top:0;">
+        <span id="yearModalTitle">سجل سنوي</span>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('yearModal')">إغلاق</button>
+      </div>
+      <div class="row" style="margin-top:0;">
+        <select id="yearSelect" onchange="renderYearHistory()"></select>
+      </div>
+      <div id="yearGrid" class="year-grid"></div>
+    </div>
+  </div>
+
+  <div id="receiptModal" class="modal-overlay" onclick="if(event.target===this) closeModal('receiptModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div id="printableReceipt" class="receipt-card">
+        <div class="receipt-top">
+          <div>
+            <h2>🏢 إقامة الصفا</h2>
+            <small>وصل أداء واجبات السانديك (Reçu)</small>
+          </div>
+          <span class="receipt-badge">✅ خالص</span>
+        </div>
+
+        <div class="receipt-grid">
+          <div class="receipt-field"><span>رقم الوصل</span><strong id="recNum" dir="ltr">#</strong></div>
+          <div class="receipt-field"><span>الشقة</span><strong id="recApt">شقة</strong></div>
+          <div class="receipt-field"><span>عن شهر</span><strong id="recMonth">—</strong></div>
+          <div class="receipt-field"><span>تاريخ الأداء</span><strong id="recDate" dir="ltr">—</strong></div>
+        </div>
+
+        <div class="receipt-amount-box">
+          <span>المبلغ المؤدى</span>
+          <strong id="recAmount">0 درهم</strong>
+        </div>
+
+        <div id="recDebtNote" class="receipt-debt-note receipt-debt-ok">لا توجد متأخرات سابقة.</div>
+
+        <div class="receipt-sign">
+          <div>توقيع السانديك</div>
+          <div>ختم الإقامة</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-wa" style="flex:1;" onclick="shareReceiptWhatsApp()">🖼️ واتساب (صورة)</button>
+        <button class="btn btn-soft" onclick="copyReceiptText()">📋 نسخ</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="printWithMode('receipt')">📄 PDF</button>
+        <button class="btn btn-soft" onclick="closeModal('receiptModal')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="archiveModal" class="modal-overlay" onclick="if(event.target===this) closeArchiveModal()">
+    <div class="modal-box" style="max-width:680px;">
+      <div id="archivePrintArea" class="archive-sheet">
+        <div id="archModalBody"></div>
+      </div>
+      <div id="archiveNoteEditor" style="display:none; margin-bottom:10px;">
+        <label class="muted" style="display:block; margin-bottom:4px;">📝 ملاحظات السانديك لهذا الشهر (تظهر في التقرير المطبوع)</label>
+        <textarea id="archNoteInput" placeholder="مثلاً: تم أداء فاتورة الضوء وتصفية الحساب..."></textarea>
+        <div class="row">
+          <button class="btn btn-soft btn-sm" onclick="saveArchiveNote()">💾 حفظ الملاحظة</button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" style="flex:1;" onclick="printWithMode('archive')">🖨️ طباعة تقرير A4 / PDF</button>
+        <button class="btn btn-soft" onclick="closeArchiveModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="invoiceModal" class="modal-overlay" onclick="if(event.target===this) closeModal('invoiceModal')">
+    <div class="modal-box">
+      <div class="section-title" style="margin-top:0;">
+        <span id="invTitle">الفاتورة</span>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('invoiceModal')">إغلاق</button>
+      </div>
+      <div id="invContent" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">تم الحفظ</div>
+
+  <script>
+    const KEY = 'syndic_safa_v7';
+    const THEME_KEY = 'syndic_theme_v1';
+    const CLOUD_KEY = 'syndic_safa_cloud_v1';
+    let role = 'resident';
+    let deferredPrompt = null;
+    let currentReceiptPayload = null;
+    let currentArchiveMonth = null;
+    let editingDateAptIndex = null;
+    let yearAptIndex = 0;
+    let aptFilter = 'all';
+    let expFilter = 'all';
+
+    const now = new Date();
+    const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    let currentMonth = defaultMonth;
+
+    let state = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('syndic_safa_v6')) || {
+      pin: '1234',
+      fee: 200,
+      phones: Array(10).fill(''),
+      aptNotes: Array(10).fill(''),
+      archiveNotes: {},
+      months: {
+        [defaultMonth]: {
+          paid: Array(10).fill(false),
+          paidDates: Array(10).fill(null),
+          expenses: [{ id: 1, title: 'تنظيف الدروج', category: 'ميناج', amount: 300, fileData: null, fileType: null, fileName: null }]
+        }
+      },
+      announcements: [
+        { id: 1, pinned: false, text: 'مرحباً بكم في تطبيق إقامة الصفا. المرجو أداء واجب الشهر قبل يوم 5.', date: new Date().toLocaleDateString('ar-MA'), fileData: null, fileType: null, fileName: null }
+      ],
+      reports: [
+        { id: 1, apt: 3, text: 'روبيني كيسيل فالجراج', status: 'مفتوح', date: new Date().toLocaleDateString('ar-MA') }
+      ],
+      polls: [
+        { id: 1, q: 'واش نوافقو على صباغة المدخل؟', yes: 4, no: 1, closed: false }
+      ],
+      emergency: [
+        { id: 1, name: 'السانديك', phone: '0600000000' },
+        { id: 2, name: 'الشرطة', phone: '19' },
+        { id: 3, name: 'الوقاية المدنية', phone: '15' }
+      ]
+    };
+
+    if (!Array.isArray(state.phones) || state.phones.length !== 10) state.phones = Array(10).fill('');
+    if (!Array.isArray(state.aptNotes) || state.aptNotes.length !== 10) state.aptNotes = Array(10).fill('');
+    if (!state.archiveNotes || typeof state.archiveNotes !== 'object') state.archiveNotes = {};
+
+    let cloudCfg = JSON.parse(localStorage.getItem(CLOUD_KEY)) || { url: '', key: '', room: 'iqama-safa' };
+
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'flex';
+    });
+
+    function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('installBanner').style.display = 'none';
+      });
+    }
+
+    function requestSyndicLogin() {
+      if (role === 'syndic') return;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('pinModal').classList.add('show');
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered === (state.pin || '1234')) {
+        closeModal('pinModal');
+        setRole('syndic');
+        showToast('تم الدخول بوضع السانديك');
+      } else {
+        document.getElementById('pinError').textContent = 'الرمز السري غير صحيح، عاود جرّب.';
+      }
+    }
+
+    function changePin() {
+      if (role !== 'syndic') return;
+      const np = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{4,6}$/.test(np)) { showToast('الرمز خصو يكون من 4 حتى 6 أرقام'); return; }
+      state.pin = np;
+      document.getElementById('newPinInput').value = '';
+      save(); showToast('تم تغيير الرمز السري بنجاح');
+    }
+
+    function normalizeSupabaseUrl(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/^[<(]+|[>)]+$/g, '')
+        .replace(/\/+$/, '')
+        .replace(/\/rest\/v1$/i, '');
+    }
+
+    function saveCloudConfig() {
+      cloudCfg = {
+        url: normalizeSupabaseUrl(document.getElementById('sbUrl').value),
+        key: document.getElementById('sbKey').value.trim(),
+        room: document.getElementById('sbRoom').value.trim() || 'iqama-safa'
+      };
+      document.getElementById('sbUrl').value = cloudCfg.url;
+      localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCfg));
+      updateCloudStatus();
+      showToast('تم حفظ إعدادات السحابة');
+    }
+
+    function updateCloudStatus() {
+      const el = document.getElementById('cloudStatusLabel');
+      if (!el) return;
+      const baseUrl = normalizeSupabaseUrl(cloudCfg.url);
+      el.textContent = (baseUrl && cloudCfg.key) ? `متصل (${cloudCfg.room})` : 'محلي';
+    }
+
+    async function pushCloudState() {
+      const baseUrl = normalizeSupabaseUrl(cloudCfg.url);
+      if (!baseUrl || !cloudCfg.key) { showToast('عمر URL و Anon Key أولا'); return; }
+      if (location.protocol === 'file:') {
+        showToast('حل التطبيق عبر http://localhost ماشي file://');
+        return;
+      }
+      try {
+        const res = await fetch(`${baseUrl}/rest/v1/syndic_states?on_conflict=room`, {
+          method: 'POST',
+          headers: {
+            'apikey': cloudCfg.key,
+            'Authorization': `Bearer ${cloudCfg.key}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify([{ room: cloudCfg.room, payload: state, updated_at: new Date().toISOString() }])
+        });
+        const errText = !res.ok ? await res.text() : '';
+        if (!res.ok) {
+          console.error('Supabase push error:', res.status, errText);
+          showToast(`خطأ ${res.status}: تعذر الرفع`);
+          return;
+        }
+        showToast('تم الرفع للسحابة بنجاح');
+      } catch (e) {
+        console.error('Supabase network error:', e);
+        showToast('مشكل فالشبكة أو URL');
+      }
+    }
+
+    async function pullCloudState() {
+      const baseUrl = normalizeSupabaseUrl(cloudCfg.url);
+      if (!baseUrl || !cloudCfg.key) { showToast('عمر URL و Anon Key أولا'); return; }
+      if (location.protocol === 'file:') {
+        showToast('حل التطبيق عبر http://localhost ماشي file://');
+        return;
+      }
+      try {
+        const res = await fetch(`${baseUrl}/rest/v1/syndic_states?room=eq.${encodeURIComponent(cloudCfg.room)}&select=payload`, {
+          headers: { 'apikey': cloudCfg.key, 'Authorization': `Bearer ${cloudCfg.key}` }
+        });
+        const errText = !res.ok ? await res.text() : '';
+        if (!res.ok) {
+          console.error('Supabase pull error:', res.status, errText);
+          showToast(`خطأ ${res.status}: تعذر السحب`);
+          return;
+        }
+        const rows = await res.json();
+        if (!rows.length || !rows[0].payload?.months) { showToast('ما كايناش نسخة فالسحابة'); return; }
+        state = rows[0].payload;
+        if (!Array.isArray(state.phones) || state.phones.length !== 10) state.phones = Array(10).fill('');
+        if (!Array.isArray(state.aptNotes) || state.aptNotes.length !== 10) state.aptNotes = Array(10).fill('');
+        save(); render();
+        showToast('تم سحب البيانات من السحابة');
+      } catch (e) {
+        console.error('Supabase pull error:', e);
+        showToast('تعذر السحب من السحابة');
+      }
+    }
+
+    function compressImageFile(file, maxSide = 1024, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = e => resolve({ data: e.target.result, type: file.type, name: file.name });
+          reader.readAsDataURL(file);
+          return;
+        }
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width > height) { height = Math.round((height * maxSide) / width); width = maxSide; }
+            else { width = Math.round((width * maxSide) / height); height = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve({ data: dataUrl, type: 'image/jpeg', name: file.name.replace(/\.[^.]+$/, '.jpg') });
+        };
+        img.src = url;
+      });
+    }
+
+    function getMonthData(ym = currentMonth) {
+      if (!state.months[ym]) {
+        state.months[ym] = { paid: Array(10).fill(false), paidDates: Array(10).fill(null), expenses: [] };
+      }
+      if (!Array.isArray(state.months[ym].paidDates)) {
+        state.months[ym].paidDates = Array(10).fill(null);
+      }
+      return state.months[ym];
+    }
+
+    function getApartmentCredit(aptIndex, upToMonth = currentMonth) {
+      const keys = Object.keys(state.months || {}).filter(k => k <= upToMonth);
+      let unpaidMonths = 0;
+      keys.forEach(k => {
+        const md = state.months[k];
+        if (md && Array.isArray(md.paid) && !md.paid[aptIndex]) unpaidMonths++;
+      });
+      return { months: unpaidMonths, amount: unpaidMonths * state.fee };
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-');
+      const monthsAr = ['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+      return `${monthsAr[Number(m) - 1]} ${y}`;
+    }
+
+    function stepMonth(delta) {
+      const [y, m] = currentMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      render();
+      showToast(`تم الانتقال لـ ${formatMonthLabel(currentMonth)}`);
+    }
+
+    function jumpToMonth(ym) {
+      currentMonth = ym;
+      closeModal('yearModal');
+      const homeBtn = document.querySelector('.bottom-nav .nav-btn');
+      switchTab('tab-home', homeBtn);
+      render();
+      showToast(`تم فتح ${formatMonthLabel(ym)}`);
+    }
+
+    function openYearModal(aptIndex) {
+      yearAptIndex = aptIndex;
+      document.getElementById('yearModalTitle').textContent = `📅 سجل سنوي — شقة ${aptIndex + 1}`;
+      const years = new Set([currentMonth.slice(0, 4), ...Object.keys(state.months || {}).map(k => k.slice(0, 4))]);
+      const sel = document.getElementById('yearSelect');
+      sel.innerHTML = [...years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+      sel.value = currentMonth.slice(0, 4);
+      renderYearHistory();
+      document.getElementById('yearModal').classList.add('show');
+    }
+
+    function renderYearHistory() {
+      const y = document.getElementById('yearSelect').value;
+      const grid = document.getElementById('yearGrid');
+      const monthsAr = ['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+      grid.innerHTML = monthsAr.map((name, idx) => {
+        const ym = `${y}-${String(idx + 1).padStart(2, '0')}`;
+        const md = state.months?.[ym];
+        const isPaid = Boolean(md?.paid?.[yearAptIndex]);
+        const cls = md ? (isPaid ? 'paid' : 'unpaid') : '';
+        return `
+          <div class="year-cell ${cls}" onclick="jumpToMonth('${ym}')">
+            <strong>${name}</strong>
+            <div style="font-size:.72rem;">${md ? (isPaid ? '✅ مخلص' : '❌ باقي') : '—'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setAptFilter(next, btn) {
+      aptFilter = next;
+      document.querySelectorAll('[data-apt-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    }
+
+    function setExpFilter(next, btn) {
+      expFilter = next;
+      document.querySelectorAll('[data-exp-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.body.classList.toggle('dark', isDark);
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+      showToast(next === 'dark' ? 'تم تفعيل الوضع الليلي' : 'تم تفعيل الوضع النهاري');
+    }
+
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { alert('حجم الملف كبير بزاف على التخزين المؤقت.'); }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tabId === 'tab-archive') renderArchive();
+    }
+
+    function changeMonth() {
+      currentMonth = document.getElementById('monthPicker').value || defaultMonth;
+      render();
+      showToast(`تم الانتقال لـ ${formatMonthLabel(currentMonth)}`);
+    }
+
+    function setRole(nextRole) {
+      role = nextRole;
+      document.getElementById('btnSyndic').classList.toggle('active', role === 'syndic');
+      document.getElementById('btnSyndic').textContent = role === 'syndic' ? '🔓 السانديك' : '🔒 السانديك';
+      document.getElementById('btnResident').classList.toggle('active', role === 'resident');
+      document.getElementById('syndicDashboard').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('syndicExpenseForm').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('syndicAnnouncementForm').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('syndicBulkRemindRow').style.display = role === 'syndic' ? 'flex' : 'none';
+      document.getElementById('residentReportForm').style.display = role === 'resident' ? 'block' : 'none';
+      document.getElementById('pinSettingsCard').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('cloudSyncCard').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('feeInput').disabled = role !== 'syndic';
+      if (role === 'syndic') {
+        document.getElementById('sbUrl').value = normalizeSupabaseUrl(cloudCfg.url || '');
+        document.getElementById('sbKey').value = cloudCfg.key || '';
+        document.getElementById('sbRoom').value = cloudCfg.room || 'iqama-safa';
+        updateCloudStatus();
+      }
+      render();
+    }
+
+    function updateFee() {
+      if (role !== 'syndic') return;
+      state.fee = Math.max(1, Number(document.getElementById('feeInput').value) || 200);
+      save(); render(); showToast('تم تحديث واجب الشهر');
+    }
+
+    function normalizeWhatsAppPhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (/^0[5-7]\d{8}$/.test(digits)) digits = '212' + digits.slice(1);
+      return digits;
+    }
+
+    function updateApartmentPhone(i, value) {
+      if (role !== 'syndic') return;
+      state.phones[i] = String(value || '').trim();
+      save();
+      showToast(`تم حفظ رقم واتساب شقة ${i + 1}`);
+    }
+
+    function updateApartmentNote(i, value) {
+      if (role !== 'syndic') return;
+      state.aptNotes[i] = String(value || '').trim();
+      save();
+      showToast(`تم حفظ ملاحظة شقة ${i + 1}`);
+    }
+
+    function renderAptPhones() {
+      const card = document.getElementById('syndicPhonesCard');
+      const grid = document.getElementById('aptPhonesGrid');
+      if (!card || !grid) return;
+      if (role !== 'syndic') { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      grid.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <label class="muted" style="display:block; margin-bottom:2px;">شقة ${i + 1}</label>
+          <input type="tel" placeholder="06... أو 2126..." value="${(state.phones[i] || '').replace(/"/g, '&quot;')}" onchange="updateApartmentPhone(${i}, this.value)" />
+        `;
+        grid.appendChild(wrap);
+      }
+    }
+
+    function togglePaid(i) {
+      if (role !== 'syndic') return;
+      const m = getMonthData();
+      const wasPaid = Boolean(m.paid[i]);
+      if (wasPaid && !confirm(`واش متأكد بغيتي تلغي خلاص شقة ${i + 1} لهاد الشهر؟`)) return;
+      m.paid[i] = !wasPaid;
+      m.paidDates[i] = m.paid[i] ? new Date().toLocaleDateString('ar-MA') : null;
+      save(); render();
+      showToast(`شقة ${i + 1}: ${m.paid[i] ? 'تم الخلاص' : 'تم إلغاء الخلاص'}`);
+    }
+
+    function openEditPaidDate(i) {
+      if (role !== 'syndic') return;
+      const m = getMonthData();
+      editingDateAptIndex = i;
+      document.getElementById('dateModalAptLabel').textContent = `شقة رقم ${i + 1} — ${formatMonthLabel(currentMonth)}`;
+      document.getElementById('editPaidDateInput').value = m.paidDates[i] || new Date().toLocaleDateString('ar-MA');
+      document.getElementById('dateModal').classList.add('show');
+    }
+
+    function savePaidDate() {
+      if (role !== 'syndic' || editingDateAptIndex === null) return;
+      const val = document.getElementById('editPaidDateInput').value.trim();
+      if (!val) { showToast('دخل التاريخ'); return; }
+      const m = getMonthData();
+      m.paid[editingDateAptIndex] = true;
+      m.paidDates[editingDateAptIndex] = val;
+      save();
+      closeModal('dateModal');
+      render();
+      showToast(`تم تحديث تاريخ خلاص شقة ${editingDateAptIndex + 1}`);
+    }
+
+    function buildShortReceiptCaption(payload) {
+      return `وصل أداء السانديك — ${payload.apt} — ${payload.monthLabel}`;
+    }
+
+    function openReceipt(i) {
+      const m = getMonthData();
+      const num = `SAFA-${currentMonth.replace('-','')}-${String(i+1).padStart(2,'0')}`;
+      const apt = `شقة رقم ${i + 1}`;
+      const monthLabel = formatMonthLabel(currentMonth);
+      const amount = `${state.fee} درهم`;
+      const dateStr = m.paidDates[i] || new Date().toLocaleDateString('ar-MA');
+      const credit = getApartmentCredit(i);
+
+      currentReceiptPayload = { aptIndex: i, num, apt, monthLabel, amount, dateStr, debtAmount: credit.amount };
+      document.getElementById('recNum').textContent = num;
+      document.getElementById('recApt').textContent = apt;
+      document.getElementById('recMonth').textContent = monthLabel;
+      document.getElementById('recAmount').textContent = amount;
+      document.getElementById('recDate').textContent = dateStr;
+
+      const noteEl = document.getElementById('recDebtNote');
+      if (credit.amount > 0) {
+        noteEl.className = 'receipt-debt-note receipt-debt-warn';
+        noteEl.textContent = `⚠️ متأخرات سابقة متبقية: ${credit.amount} درهم`;
+      } else {
+        noteEl.className = 'receipt-debt-note receipt-debt-ok';
+        noteEl.textContent = '✅ لا توجد متأخرات سابقة.';
+      }
+
+      document.getElementById('receiptModal').classList.add('show');
+    }
+
+    function renderReceiptCanvas() {
+      if (!currentReceiptPayload) return Promise.resolve(null);
+      const p = currentReceiptPayload;
+      const w = 900, h = 540;
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.direction = 'rtl'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0f766e'; ctx.fillRect(0, 0, w, 16);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+      ctx.fillStyle = '#0f766e'; ctx.font = '800 40px Cairo, sans-serif'; ctx.fillText('🏢 إقامة الصفا', w - 42, 78);
+      ctx.fillStyle = '#475569'; ctx.font = '700 24px Cairo, sans-serif'; ctx.fillText('وصل أداء واجبات السانديك (Reçu)', w - 42, 114);
+      ctx.fillStyle = '#d1fae5'; ctx.fillRect(42, 52, 160, 48);
+      ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 2; ctx.strokeRect(42, 52, 160, 48);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#047857'; ctx.font = '800 24px Cairo, sans-serif'; ctx.fillText('✅ خالص', 122, 84);
+      ctx.setLineDash([10, 8]); ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(42, 142); ctx.lineTo(w - 42, 142); ctx.stroke(); ctx.setLineDash([]);
+
+      const drawField = (x, y, fw, fh, label, val, ltr = false) => {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(x, y, fw, fh);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.strokeRect(x, y, fw, fh);
+        ctx.textAlign = 'right'; ctx.direction = 'rtl'; ctx.fillStyle = '#64748b'; ctx.font = '700 18px Cairo, sans-serif';
+        ctx.fillText(label, x + fw - 18, y + 32);
+        ctx.direction = ltr ? 'ltr' : 'rtl'; ctx.textAlign = ltr ? 'left' : 'right'; ctx.fillStyle = '#0f172a'; ctx.font = '800 26px Cairo, sans-serif';
+        ctx.fillText(val, ltr ? x + 18 : x + fw - 18, y + 70);
+      };
+      const colW = (w - 84 - 20) / 2;
+      drawField(474, 168, colW, 92, 'رقم الوصل', p.num, true);
+      drawField(42,  168, colW, 92, 'الشقة', p.apt, false);
+      drawField(474, 276, colW, 92, 'عن شهر', p.monthLabel, false);
+      drawField(42,  276, colW, 92, 'تاريخ الأداء', p.dateStr, true);
+
+      ctx.direction = 'rtl'; ctx.fillStyle = '#f0fdfa'; ctx.fillRect(42, 388, w - 84, 72);
+      ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 3; ctx.strokeRect(42, 388, w - 84, 72);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#0f766e'; ctx.font = '700 24px Cairo, sans-serif'; ctx.fillText('المبلغ المؤدى', w - 64, 433);
+      ctx.textAlign = 'left'; ctx.font = '800 34px Cairo, sans-serif'; ctx.fillText(p.amount, 64, 436);
+
+      ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([7, 6]); ctx.beginPath();
+      ctx.moveTo(w - 380, 502); ctx.lineTo(w - 42, 502); ctx.moveTo(42, 502); ctx.lineTo(380, 502);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#475569'; ctx.font = '700 20px Cairo, sans-serif';
+      ctx.fillText('توقيع السانديك', w - 211, 528); ctx.fillText('ختم الإقامة', 211, 528);
+      return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png', 0.95));
+    }
+
+    function copyReceiptText() {
+      if (!currentReceiptPayload) return;
+      navigator.clipboard?.writeText(buildShortReceiptCaption(currentReceiptPayload))
+        .then(() => showToast('تم نسخ نص الوصل'))
+        .catch(() => showToast('تعذر النسخ'));
+    }
+
+    async function shareReceiptWhatsApp() {
+      if (!currentReceiptPayload) return;
+      const p = currentReceiptPayload;
+      const shortCaption = buildShortReceiptCaption(p);
+      const phone = typeof p.aptIndex === 'number' ? normalizeWhatsAppPhone(state.phones?.[p.aptIndex]) : '';
+      const blob = await renderReceiptCanvas();
+      if (blob && navigator.share) {
+        const file = new File([blob], `${p.num}.png`, { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ title: shortCaption, text: shortCaption, files: [file] }); return; }
+          catch (err) { if (err && err.name === 'AbortError') return; }
+        }
+      }
+      if (blob) {
+        const urlImg = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = urlImg; a.download = `${p.num}.png`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(urlImg);
+        showToast('تحمّل الوصل PNG — صيفطو فواتساب');
+      }
+      const encoded = encodeURIComponent(shortCaption);
+      window.open(phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`, '_blank', 'noopener');
+    }
+
+    async function shareAnnouncementWhatsApp(annId) {
+      const a = (state.announcements || []).find(x => x.id === annId);
+      if (!a) return;
+      const caption = `🏢 *إقامة الصفا*\n${a.text}`;
+      if (a.fileData && String(a.fileType || '').startsWith('image/') && navigator.share) {
+        try {
+          const resp = await fetch(a.fileData);
+          const blob = await resp.blob();
+          const file = new File([blob], a.fileName || 'annonce.jpg', { type: blob.type || 'image/jpeg' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'إعلان إقامة الصفا', text: caption, files: [file] });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener');
+    }
+
+    function remindApartmentWhatsApp(i) {
+      if (role !== 'syndic') return;
+      const monthLabel = formatMonthLabel(currentMonth);
+      const credit = getApartmentCredit(i);
+      const phone = normalizeWhatsAppPhone(state.phones?.[i]);
+      const lines = ['🏢 *إقامة الصفا - تذكير بأداء السانديك*', `🚪 *شقة رقم ${i + 1}*`, `📅 الشهر: ${monthLabel}`, `💰 واجب الشهر: ${state.fee} درهم`];
+      if (credit.amount > 0) lines.push(`📌 مجموع المتأخرات حتى ${monthLabel}: *${credit.amount} درهم* (${credit.months} شهر)`);
+      lines.push('شكراً على تفهمكم وتعاونكم.');
+      const encodedText = encodeURIComponent(lines.join('\n'));
+      window.open(phone ? `https://wa.me/${phone}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`, '_blank', 'noopener');
+    }
+
+    function remindUnpaidListWhatsApp() {
+      if (role !== 'syndic') return;
+      const m = getMonthData();
+      const unpaid = [];
+      for (let i = 0; i < 10; i++) if (!m.paid[i]) unpaid.push(`شقة ${i + 1}`);
+      if (!unpaid.length) { showToast('كاع الشقق مخلّصين هاد الشهر'); return; }
+      const text = [`🏢 *إقامة الصفا - وضعية الأداء (${formatMonthLabel(currentMonth)})*`, `⏳ الشقق المتبقية (${unpaid.length}): ${unpaid.join('، ')}`, `💰 الواجب: ${state.fee} درهم / شقة`].join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+
+    function printWithMode(mode) {
+      const host = document.getElementById('printHost');
+      host.innerHTML = mode === 'receipt'
+        ? `<div style="max-width:460px; margin:20px auto;">${document.getElementById('printableReceipt').outerHTML}</div>`
+        : document.getElementById('archivePrintArea').outerHTML;
+      window.print();
+    }
+    window.addEventListener('afterprint', () => { document.getElementById('printHost').innerHTML = ''; });
+    function closeArchiveModal() { closeModal('archiveModal'); }
+
+    function saveArchiveNote() {
+      if (role !== 'syndic' || !currentArchiveMonth) return;
+      state.archiveNotes[currentArchiveMonth] = document.getElementById('archNoteInput').value.trim();
+      save(); openArchiveModal(currentArchiveMonth); showToast('تم حفظ ملاحظة الأرشيف');
+    }
+
+    function openArchiveModal(ym) {
+      currentArchiveMonth = ym;
+      const m = getMonthData(ym);
+      const label = formatMonthLabel(ym);
+      const [y, mo] = ym.split('-');
+      const refCode = `${mo}/${y}`;
+      const note = state.archiveNotes?.[ym] || '';
+      document.getElementById('archiveNoteEditor').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('archNoteInput').value = note;
+
+      let paidCount = 0, aptRows = '';
+      for (let i = 0; i < 10; i++) {
+        const isPaid = Boolean(m.paid[i]);
+        if (isPaid) paidCount++;
+        const credit = getApartmentCredit(i, ym);
+        aptRows += `<tr><td><strong>شقة ${i + 1}</strong></td><td class="${isPaid ? 'print-tag-ok' : 'print-tag-no'}">${isPaid ? 'مخلص' : 'باقي'}</td><td>${isPaid ? `${state.fee} د.م` : '0 د.م'}</td><td>${isPaid ? (m.paidDates[i] || '—') : '—'}</td><td class="${credit.amount > 0 ? 'print-tag-no' : ''}">${credit.amount} د.م</td></tr>`;
+      }
+      const income = paidCount * state.fee;
+      const expenses = m.expenses || [];
+      const expTotal = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const balance = income - expTotal;
+      const expRows = expenses.length ? expenses.map((e, idx) => {
+        const isImg = e.fileData && String(e.fileType || '').startsWith('image/');
+        const attachCell = isImg ? `<img src="${e.fileData}" class="archive-thumb" alt="فاتورة" />` : (e.fileName ? `📄 ${e.fileName}` : '—');
+        return `<tr><td>${idx + 1}</td><td><strong>${e.title}</strong></td><td>${e.category || 'أخرى'}</td><td class="print-tag-no">-${e.amount} د.م</td><td>${attachCell}</td></tr>`;
+      }).join('') : `<tr><td colspan="5" style="text-align:center; color:#64748b;">لا توجد مصاريف مسجلة في هذا الشهر.</td></tr>`;
+
+      document.getElementById('archModalBody').innerHTML = `
+        <div class="archive-banner"><div><h2>🏢 إقامة الصفا</h2><small>تقرير الأرشيف الشهري المفصل — ${label}</small><small>واجب الشهر: ${state.fee} د.م</small></div><div class="archive-ref-box"><small>المرجع الشهري</small><div class="ref-code" dir="ltr">${refCode}</div><small style="color:#64748b;">ARCH-${y}${mo}</small></div></div>
+        <div class="archive-kpis"><div class="archive-kpi"><span>الأداء</span><strong>${paidCount} / 10</strong></div><div class="archive-kpi"><span>المداخيل</span><strong class="print-tag-ok">${income} د.م</strong></div><div class="archive-kpi"><span>المصاريف</span><strong class="print-tag-no">${expTotal} د.م</strong></div><div class="archive-kpi"><span>الرصيد</span><strong>${balance} د.م</strong></div></div>
+        <h4 class="archive-section-title">1. وضعية خلاص الشقق</h4>
+        <table class="archive-table"><thead><tr><th>الشقة</th><th>الحالة</th><th>المبلغ</th><th>التاريخ</th><th>المتأخرات</th></tr></thead><tbody>${aptRows}</tbody></table>
+        <h4 class="archive-section-title">2. الفواتير والمصاريف (${expenses.length})</h4>
+        <table class="archive-table"><thead><tr><th>#</th><th>البيان</th><th>النوع</th><th>الثمن</th><th>المرفق</th></tr></thead><tbody>${expRows}</tbody></table>
+        <h4 class="archive-section-title">3. ملاحظات السانديك</h4>
+        <div class="archive-notes-box">${note ? note.replace(/</g, '&lt;') : '<div style="color:#94a3b8;">لا توجد ملاحظات مسجلة.</div>'}</div>
+        <div class="archive-sign-row"><div class="archive-sign-box">توقيع السانديك</div><div class="archive-sign-box">ختم / مراقبة الحسابات</div></div>
+        <div class="archive-footer"><span>إدارة السانديك — إقامة الصفا (${refCode})</span><span dir="ltr">تاريخ الطبع: ${new Date().toLocaleDateString('en-GB')}</span></div>
+      `;
+      document.getElementById('archiveModal').classList.add('show');
+    }
+
+    function renderArchiveChart(keys) {
+      const box = document.getElementById('archiveChartBox');
+      if (!box) return;
+      const ordered = [...keys].sort().slice(-6);
+      if (!ordered.length) { box.innerHTML = '<p class="muted">لا توجد بيانات كافية للرسم البياني.</p>'; return; }
+      const series = ordered.map(ym => {
+        const md = state.months[ym] || { paid: Array(10).fill(false), expenses: [] };
+        return { ym, label: ym.slice(2), inc: (md.paid || []).filter(Boolean).length * state.fee, exp: (md.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0) };
+      });
+      const maxVal = Math.max(100, ...series.flatMap(s => [s.inc, s.exp]));
+      const colW = 68, width = Math.max(320, series.length * colW + 24), height = 155, baseY = 122, maxBarH = 92;
+      const bars = series.map((s, idx) => {
+        const x = 16 + idx * colW, incH = Math.round((s.inc / maxVal) * maxBarH), expH = Math.round((s.exp / maxVal) * maxBarH);
+        return `<rect x="${x}" y="${baseY - incH}" width="20" height="${incH}" rx="4" fill="#0d9488" /><rect x="${x + 24}" y="${baseY - expH}" width="20" height="${expH}" rx="4" fill="#e11d48" /><text x="${x + 22}" y="${baseY + 18}" text-anchor="middle" font-size="11" fill="#64748b" font-family="Cairo, sans-serif">${s.label}</text><text x="${x + 10}" y="${baseY - incH - 4}" text-anchor="middle" font-size="9" fill="#0f766e" font-family="Cairo, sans-serif">${s.inc}</text>`;
+      }).join('');
+      box.innerHTML = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><line x1="8" y1="${baseY}" x2="${width - 8}" y2="${baseY}" stroke="#cbd5e1" stroke-width="1.2" />${bars}</svg>`;
+    }
+
+    function renderArchive() {
+      const keys = Object.keys(state.months || {}).sort().reverse();
+      document.getElementById('archiveCountLabel').textContent = `${keys.length} أشهر`;
+      let grandIncome = 0, grandExpenses = 0;
+      const box = document.getElementById('archiveList');
+      renderArchiveChart(keys);
+      if (!keys.length) { box.innerHTML = '<p class="muted">لا يوجد أرشيف بعد.</p>'; return; }
+      box.innerHTML = keys.map(ym => {
+        const m = state.months[ym] || { paid: Array(10).fill(false), expenses: [] };
+        const paidCount = (m.paid || []).filter(Boolean).length;
+        const income = paidCount * state.fee;
+        const expenses = m.expenses || [];
+        const expTotal = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+        const balance = income - expTotal;
+        grandIncome += income; grandExpenses += expTotal;
+        return `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center;"><div><strong>📅 ${formatMonthLabel(ym)}</strong><div class="muted">${paidCount}/10 مخلصين • ${expenses.length} مصاريف</div></div><strong class="${balance >= 0 ? 'text-ok' : 'text-no'}">${balance} درهم</strong></div><div class="row" style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="openArchiveModal('${ym}')">📄 كشف وطباعة A4</button><button class="btn btn-soft btn-sm" onclick="exportMonthCSV('${ym}')">📥 CSV</button><button class="btn btn-soft btn-sm" style="margin-right:auto;" onclick="jumpToMonth('${ym}')">فتح الشهر</button></div></div>`;
+      }).join('');
+      document.getElementById('archiveTotalIncome').textContent = `${grandIncome} درهم`;
+      document.getElementById('archiveTotalExpenses').textContent = `${grandExpenses} درهم`;
+    }
+
+    function exportMonthCSV(ym = currentMonth) {
+      const m = getMonthData(ym);
+      const rows = [['إقامة الصفا - تقرير الشهر', formatMonthLabel(ym)], ['واجب الشهر', state.fee], [], ['الشقة', 'ملاحظة', 'واتساب', 'الحالة', 'المبلغ', 'التاريخ', 'المتأخرات']];
+      for (let i = 0; i < 10; i++) {
+        const isPaid = Boolean(m.paid[i]);
+        rows.push([`شقة ${i + 1}`, state.aptNotes?.[i] || '-', state.phones?.[i] || '-', isPaid ? 'مخلص' : 'باقي', isPaid ? state.fee : 0, isPaid ? (m.paidDates[i] || '-') : '-', getApartmentCredit(i, ym).amount]);
+      }
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `rapport-safa-${ym}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('تم تحميل CSV');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `safa-backup-${defaultMonth}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية');
+    }
+
+    function importBackupJSON(ev) {
+      if (role !== 'syndic') return;
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.months) throw new Error();
+          state = parsed;
+          if (!Array.isArray(state.phones) || state.phones.length !== 10) state.phones = Array(10).fill('');
+          if (!Array.isArray(state.aptNotes) || state.aptNotes.length !== 10) state.aptNotes = Array(10).fill('');
+          save(); render(); showToast('تم الاسترجاع');
+        } catch { showToast('ملف JSON غير صالح'); }
+      };
+      reader.readAsText(file); ev.target.value = '';
+    }
+
+    function createPoll() {
+      if (role !== 'syndic') return;
+      const q = document.getElementById('pollQuestion').value.trim(); if (!q) return;
+      state.polls.unshift({ id: Date.now(), q, yes: 0, no: 0, closed: false });
+      document.getElementById('pollQuestion').value = ''; save(); renderCommunityExtras();
+    }
+    function votePoll(id, choice) {
+      const votedKey = `safa_voted_${id}`;
+      if (localStorage.getItem(votedKey)) { showToast('راكي ديجا صوتّي'); return; }
+      const p = state.polls.find(x => x.id === id); if (!p || p.closed) return;
+      if (choice === 'yes') p.yes++; else p.no++;
+      localStorage.setItem(votedKey, choice); save(); renderCommunityExtras();
+    }
+    function togglePollClose(id) {
+      if (role !== 'syndic') return;
+      state.polls = state.polls.map(p => p.id === id ? { ...p, closed: !p.closed } : p);
+      save(); renderCommunityExtras();
+    }
+    function addEmergency() {
+      if (role !== 'syndic') return;
+      const name = document.getElementById('emerName').value.trim(), phone = document.getElementById('emerPhone').value.trim();
+      if (!name || !phone) return;
+      state.emergency.push({ id: Date.now(), name, phone });
+      document.getElementById('emerName').value = ''; document.getElementById('emerPhone').value = '';
+      save(); renderCommunityExtras();
+    }
+    function deleteEmergency(id) {
+      if (role !== 'syndic') return;
+      state.emergency = state.emergency.filter(x => x.id !== id); save(); renderCommunityExtras();
+    }
+
+    function renderCommunityExtras() {
+      document.getElementById('syndicPollForm').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('syndicEmergencyForm').style.display = role === 'syndic' ? 'block' : 'none';
+      document.getElementById('importJsonBtn').style.display = role === 'syndic' ? 'inline-block' : 'none';
+
+      document.getElementById('pollsList').innerHTML = (state.polls || []).map(p => {
+        const total = p.yes + p.no, yesPct = total ? Math.round((p.yes / total) * 100) : 0;
+        return `<div class="card"><div style="display:flex; justify-content:space-between;"><strong>${p.q}</strong><span class="badge ${p.closed ? 'badge-no' : 'badge-ok'}">${p.closed ? 'مغلق' : 'مفتوح'}</span></div><div class="muted" style="margin:6px 0;">نعم: ${p.yes} (${yesPct}%) • لا: ${p.no}</div><div class="row">${!p.closed ? `<button class="btn btn-ok btn-sm" onclick="votePoll(${p.id},'yes')">👍 نعم</button><button class="btn btn-del btn-sm" onclick="votePoll(${p.id},'no')">👎 لا</button>` : ''}${role === 'syndic' ? `<button class="btn btn-soft btn-sm" style="margin-right:auto;" onclick="togglePollClose(${p.id})">${p.closed ? 'إعادة فتح' : 'إغلاق'}</button>` : ''}</div></div>`;
+      }).join('') || '<p class="muted">لا توجد تصويتات حالياً.</p>';
+
+      document.getElementById('emergencyList').innerHTML = (state.emergency || []).map(item => `
+        <div class="apt-item"><div class="apt-top"><div><strong>${item.name}</strong><div class="muted">${item.phone}</div></div><div class="apt-actions"><a class="btn btn-primary btn-sm" href="tel:${item.phone}" style="text-decoration:none;">📞 اتصال</a>${role === 'syndic' ? `<button class="btn btn-del btn-sm" onclick="deleteEmergency(${item.id})">حذف</button>` : ''}</div></div></div>
+      `).join('') || '<p class="muted">لا توجد أرقام طوارئ.</p>';
+    }
+
+    async function addExpense() {
+      if (role !== 'syndic') return;
+      const title = document.getElementById('expTitle').value.trim();
+      const category = document.getElementById('expCategory').value;
+      const amount = Number(document.getElementById('expAmount').value);
+      const fileInput = document.getElementById('expFile');
+      if (!title || amount <= 0) { showToast('عمر السمية والثمن'); return; }
+      let fileData = null, fileType = null, fileName = null;
+      const file = fileInput.files[0];
+      if (file) {
+        if (!file.type.startsWith('image/') && file.size > 1.5 * 1024 * 1024) { showToast('ملف PDF كبير بزاف'); return; }
+        const compressed = await compressImageFile(file);
+        fileData = compressed.data; fileType = compressed.type; fileName = compressed.name;
+      }
+      const m = getMonthData();
+      m.expenses.unshift({ id: Date.now(), title, category, amount, fileData, fileType, fileName });
+      document.getElementById('expTitle').value = ''; document.getElementById('expAmount').value = ''; fileInput.value = '';
+      save(); render(); showToast('تمت إضافة المصروف');
+    }
+
+    function viewInvoice(expId) {
+      const e = getMonthData().expenses.find(x => x.id === expId); if (!e || !e.fileData) return;
+      document.getElementById('invTitle').textContent = `فاتورة: ${e.title}`;
+      document.getElementById('invContent').innerHTML = e.fileType === 'application/pdf' ? `<iframe src="${e.fileData}" style="width:100%; height:360px; border:1px solid var(--border); border-radius:10px;"></iframe>` : `<img src="${e.fileData}" alt="فاتورة" style="max-width:100%; border-radius:10px;" />`;
+      document.getElementById('invoiceModal').classList.add('show');
+    }
+
+    function viewAnnouncementAttachment(annId) {
+      const a = (state.announcements || []).find(x => x.id === annId); if (!a || !a.fileData) return;
+      document.getElementById('invTitle').textContent = `مرفق الإعلان${a.fileName ? `: ${a.fileName}` : ''}`;
+      document.getElementById('invContent').innerHTML = a.fileType === 'application/pdf' ? `<iframe src="${a.fileData}" style="width:100%; height:360px; border:1px solid var(--border); border-radius:10px;"></iframe>` : `<img src="${a.fileData}" alt="مرفق الإعلان" style="max-width:100%; border-radius:10px;" />`;
+      document.getElementById('invoiceModal').classList.add('show');
+    }
+
+    function deleteExpense(expId) {
+      if (role !== 'syndic') return;
+      const m = getMonthData(); m.expenses = m.expenses.filter(x => x.id !== expId); save(); render();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    async function addAnnouncement() {
+      if (role !== 'syndic') return;
+      const text = document.getElementById('annText').value.trim();
+      const fileInput = document.getElementById('annFile');
+      const file = fileInput.files[0];
+      if (!text && !file) { showToast('اكتب إعلان أو أرفق صورة/PDF'); return; }
+      let fileData = null, fileType = null, fileName = null;
+      if (file) {
+        if (!file.type.startsWith('image/') && file.size > 1.5 * 1024 * 1024) { showToast('ملف PDF كبير بزاف'); return; }
+        const compressed = await compressImageFile(file);
+        fileData = compressed.data; fileType = compressed.type; fileName = compressed.name;
+      }
+      state.announcements.unshift({ id: Date.now(), pinned: false, text: text || (fileName ? `مرفق: ${fileName}` : 'إعلان مرفق'), date: new Date().toLocaleDateString('ar-MA'), fileData, fileType, fileName });
+      document.getElementById('annText').value = ''; fileInput.value = '';
+      save(); render(); showToast('تم نشر الإعلان');
+    }
+
+    function togglePinAnnouncement(id) {
+      if (role !== 'syndic') return;
+      state.announcements = state.announcements.map(a => a.id === id ? { ...a, pinned: !a.pinned } : a);
+      save(); render();
+    }
+
+    function deleteAnnouncement(id) {
+      if (role !== 'syndic') return;
+      state.announcements = state.announcements.filter(a => a.id !== id); save(); render();
+    }
+
+    function addReport() {
+      const apt = Number(document.getElementById('repApt').value), text = document.getElementById('repText').value.trim();
+      if (!text) return;
+      state.reports.unshift({ id: Date.now(), apt, text, status: 'مفتوح', date: new Date().toLocaleDateString('ar-MA') });
+      document.getElementById('repText').value = ''; save(); render();
+    }
+    function resolveReport(id) { if (role !== 'syndic') return; state.reports = state.reports.map(r => r.id === id ? { ...r, status: 'تم الإصلاح' } : r); save(); render(); }
+    function deleteReport(id) { if (role !== 'syndic') return; state.reports = state.reports.filter(r => r.id !== id); save(); render(); }
+
+    function render() {
+      document.getElementById('monthPicker').value = currentMonth;
+      const mLabel = formatMonthLabel(currentMonth);
+      document.getElementById('headerMonthBadge').textContent = mLabel;
+      document.getElementById('homeMonthLabel').textContent = mLabel;
+      document.getElementById('homeCreditMonth').textContent = mLabel;
+      document.getElementById('aptsMonthLabel').textContent = mLabel;
+      document.getElementById('expMonthLabel').textContent = mLabel;
+      document.getElementById('feeInput').value = state.fee;
+
+      renderAptPhones();
+
+      const m = getMonthData();
+      const aptQuery = (document.getElementById('aptSearch')?.value || '').trim();
+      const aptBox = document.getElementById('apartmentsList');
+      aptBox.innerHTML = '';
+      let paidCount = 0, totalCreditAmount = 0, apartmentsWithDebt = 0;
+      const unpaidIndices = [];
+
+      for (let i = 0; i < 10; i++) {
+        const isPaid = Boolean(m.paid[i]);
+        if (isPaid) paidCount++; else unpaidIndices.push(i + 1);
+        const credit = getApartmentCredit(i);
+        totalCreditAmount += credit.amount;
+        if (credit.amount > 0) apartmentsWithDebt++;
+
+        const matchesQuery = !aptQuery || String(i + 1).includes(aptQuery) || `شقة ${i + 1}`.includes(aptQuery);
+        const matchesFilter = aptFilter === 'all' || (aptFilter === 'paid' && isPaid) || (aptFilter === 'unpaid' && !isPaid) || (aptFilter === 'debt' && credit.amount > 0);
+        if (!matchesQuery || !matchesFilter) continue;
+
+        const phoneText = state.phones?.[i] ? ` • 📱 ${state.phones[i]}` : '';
+        const noteVal = state.aptNotes?.[i] || '';
+        const div = document.createElement('div');
+        div.className = 'apt-item';
+        div.innerHTML = `
+          <div class="apt-top">
+            <div class="apt-info">
+              <div class="apt-num">${i + 1}</div>
+              <div>
+                <strong>شقة رقم ${i + 1}</strong>
+                <div class="muted">${isPaid ? `مخلّصة (${m.paidDates[i] || 'اليوم'})` : `باقي ${state.fee} درهم`}${role === 'syndic' ? phoneText : ''}</div>
+                ${credit.amount > 0 ? `<div class="text-no" style="font-size:.73rem; font-weight:700;">متأخرات: ${credit.amount} درهم (${credit.months} شهر)</div>` : ''}
+                ${noteVal ? `<div class="muted" style="color:var(--primary-light);">📝 ${noteVal}</div>` : ''}
+              </div>
+            </div>
+            <div class="apt-actions">
+              <span class="badge ${isPaid ? 'badge-ok' : 'badge-no'}">${isPaid ? 'مخلص' : 'باقي'}</span>
+              <button class="btn btn-soft btn-sm" onclick="openYearModal(${i})">📅 سنوي</button>
+              ${isPaid ? `<button class="btn btn-ok btn-sm" onclick="openReceipt(${i})">🧾 وصل</button>` : ''}
+              ${isPaid && role === 'syndic' ? `<button class="btn btn-soft btn-sm" onclick="openEditPaidDate(${i})">✏️ تاريخ</button>` : ''}
+              ${!isPaid && role === 'syndic' ? `<button class="btn btn-wa btn-sm" onclick="remindApartmentWhatsApp(${i})">📲 تذكير</button>` : ''}
+              ${role === 'syndic' ? `<button class="btn ${isPaid ? 'btn-del' : 'btn-soft'} btn-sm" onclick="togglePaid(${i})">${isPaid ? 'إلغاء' : 'خلاص'}</button>` : ''}
+            </div>
+          </div>
+          ${role === 'syndic' ? `<input type="text" placeholder="ملاحظة خاصة (مثلاً: كاري / اتفاق خاص)" value="${noteVal.replace(/"/g, '&quot;')}" onchange="updateApartmentNote(${i}, this.value)" />` : ''}
+        `;
+        aptBox.appendChild(div);
+      }
+      if (!aptBox.innerHTML) aptBox.innerHTML = '<p class="muted">لا توجد شقق مطابقة للبحث أو الفلتر.</p>';
+      document.getElementById('homeCreditSummary').textContent = `${totalCreditAmount} درهم على ${apartmentsWithDebt} شقق`;
+
+      const expQuery = (document.getElementById('expSearch')?.value || '').trim().toLowerCase();
+      const expBox = document.getElementById('expensesList');
+      let expTotal = 0;
+      const filteredExpenses = (m.expenses || []).filter(e => {
+        expTotal += Number(e.amount || 0);
+        const cat = e.category || 'أخرى';
+        return (expFilter === 'all' || cat === expFilter) && (!expQuery || e.title.toLowerCase().includes(expQuery) || cat.toLowerCase().includes(expQuery));
+      });
+      expBox.innerHTML = filteredExpenses.length ? '' : '<p class="muted">لا توجد مصاريف مطابقة في هذا الشهر.</p>';
+      filteredExpenses.forEach(e => {
+        const row = document.createElement('div');
+        row.className = 'exp-card';
+        row.innerHTML = `<div class="exp-top"><div><strong>${e.title}</strong><span class="badge badge-warn" style="margin-right:6px;">${e.category || 'أخرى'}</span></div><strong class="text-no">-${e.amount} درهم</strong></div><div class="exp-actions">${e.fileData ? `<button class="btn btn-soft btn-sm" onclick="viewInvoice(${e.id})">📎 عرض الفاتورة</button>` : `<span class="muted">بدون فاتورة مرفقة</span>`}${role === 'syndic' ? `<button class="btn btn-del btn-sm" style="margin-right:auto;" onclick="deleteExpense(${e.id})">حذف</button>` : ''}</div>`;
+        expBox.appendChild(row);
+      });
+
+      const sortedAnns = [...(state.announcements || [])].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+      const annBox = document.getElementById('announcementsList');
+      annBox.innerHTML = sortedAnns.length ? '' : '<p class="muted">لا توجد إعلانات حالياً.</p>';
+      document.getElementById('homeLatestAnn').textContent = sortedAnns.length ? sortedAnns[0].text : 'لا توجد إعلانات حالياً.';
+      sortedAnns.forEach(a => {
+        const isImg = a.fileData && String(a.fileType || '').startsWith('image/');
+        const attachHtml = a.fileData ? `${isImg ? `<img src="${a.fileData}" class="ann-thumb" alt="مرفق الإعلان" />` : ''}<div class="row" style="margin-top:8px;"><button class="btn btn-soft btn-sm" onclick="viewAnnouncementAttachment(${a.id})">📎 ${a.fileType === 'application/pdf' ? 'عرض PDF' : 'عرض المرفق'}</button></div>` : '';
+        const item = document.createElement('div');
+        item.className = `card ${a.pinned ? 'card-pinned' : ''}`;
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px; flex-wrap:wrap;">
+            <div>${a.pinned ? '<span class="badge badge-ok">📌 مثبت</span> ' : ''}<span class="muted">${a.date}</span></div>
+            <div class="apt-actions">
+              <button class="btn btn-wa btn-sm" onclick="shareAnnouncementWhatsApp(${a.id})">💬 واتساب</button>
+              ${role === 'syndic' ? `<button class="btn btn-soft btn-sm" onclick="togglePinAnnouncement(${a.id})">${a.pinned ? 'إلغاء التثبيت' : '📌 تثبيت'}</button><button class="btn btn-del btn-sm" onclick="deleteAnnouncement(${a.id})">حذف</button>` : ''}
+            </div>
+          </div>
+          <div>${a.text}</div>
+          ${attachHtml}
+        `;
+        annBox.appendChild(item);
+      });
+
+      const repBox = document.getElementById('reportsList');
+      repBox.innerHTML = state.reports.length ? '' : '<p class="muted">لا توجد بلاغات حالياً.</p>';
+      let openReportsCount = 0;
+      state.reports.forEach(r => {
+        const isDone = r.status === 'تم الإصلاح';
+        if (!isDone) openReportsCount++;
+        const item = document.createElement('div');
+        item.className = 'card';
+        item.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><strong>شقة ${r.apt}</strong><div><span class="badge ${isDone ? 'badge-ok' : 'badge-warn'}">${r.status}</span><span class="muted" style="margin-right:6px;">${r.date}</span></div></div><div>${r.text}</div>${role === 'syndic' ? `<div class="row">${!isDone ? `<button class="btn btn-ok btn-sm" onclick="resolveReport(${r.id})">تم الإصلاح</button>` : ''}<button class="btn btn-del btn-sm" onclick="deleteReport(${r.id})">حذف</button></div>` : ''}`;
+        repBox.appendChild(item);
+      });
+
+      const openPollsCount = (state.polls || []).filter(p => !p.closed).length;
+      const income = paidCount * state.fee;
+      const pendingAmt = (10 - paidCount) * state.fee;
+      const ratePct = Math.round((paidCount / 10) * 100);
+
+      document.getElementById('dashCollectionRate').textContent = `${ratePct}%`;
+      document.getElementById('dashMonthSubtitle').textContent = `ملخص ${mLabel} (${paidCount}/10 شقق)`;
+      document.getElementById('dashPendingAmt').textContent = `${pendingAmt} د.م`;
+      document.getElementById('dashTotalDebt').textContent = `${totalCreditAmount} د.م`;
+      document.getElementById('dashOpenReports').textContent = String(openReportsCount);
+      document.getElementById('dashOpenPolls').textContent = String(openPollsCount);
+      document.getElementById('dashUnpaidPills').innerHTML = unpaidIndices.length ? unpaidIndices.map(n => `<span class="unpaid-pill">شقة ${n}</span>`).join('') : '<span class="badge badge-ok">كاع الشقق مخلّصين</span>';
+
+      document.getElementById('income').textContent = `${income} درهم`;
+      document.getElementById('expensesTotal').textContent = `${expTotal} درهم`;
+      document.getElementById('balance').textContent = `${income - expTotal} درهم`;
+      document.getElementById('paidProgressText').textContent = `${paidCount} / 10 شقق`;
+      document.getElementById('paidProgressBar').style.width = `${ratePct}%`;
+      document.getElementById('aptsSummary').textContent = `${paidCount} مخلصين • ${10 - paidCount} باقين`;
+
+      renderCommunityExtras();
+      renderArchive();
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    setRole('resident');
+  </script>
+</body>
+</html>
